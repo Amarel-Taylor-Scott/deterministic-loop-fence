@@ -91,3 +91,25 @@ def test_ledger_init_refuses_overwrite_via_excl(tmp_path: Path) -> None:
     init_ledger(ledger)
     with pytest.raises(LedgerError, match="already exists"):
         init_ledger(ledger)
+
+
+def test_ledger_refuses_symlink_grandparent_and_handles_concurrent_appends(tmp_path: Path) -> None:
+    import concurrent.futures
+
+    real_root = tmp_path / "real_root"
+    real_root.mkdir()
+    sym_root = tmp_path / "sym_root"
+    os.symlink(real_root, sym_root)
+    with pytest.raises(LedgerError, match="symlink"):
+        init_ledger(sym_root / "sub" / "nested.jsonl")
+
+    shared = tmp_path / "concurrent.jsonl"
+    init_ledger(shared)
+    total_writes = 24
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        futs = [pool.submit(append_entry, shared, {"worker_idx": idx}) for idx in range(total_writes)]
+        for fut in futs:
+            fut.result()
+    ver = verify_ledger(shared)
+    assert ver.valid is True
+    assert ver.entry_count == total_writes

@@ -173,7 +173,8 @@
       "grader",
       "gates",
       "evals",
-      "benchmarks"
+      "benchmarks",
+      "config"
     ],
     "protected_glob_patterns": [
       "test_*.py",
@@ -184,6 +185,7 @@
       "*.gate.py",
       "*_grader.py",
       "grader*.py",
+      "loop_fence_grid.json",
       ".github/workflows/*",
       "pyproject.toml"
     ]

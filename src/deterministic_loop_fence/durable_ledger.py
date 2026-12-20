@@ -2,13 +2,19 @@
 
 from __future__ import annotations
 
+import contextlib
 import errno
 import os
 import secrets
 import stat
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterator, List, Optional
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None  # type: ignore[assignment]
 
 from .canonical import CanonicalJsonError, canonical_json, canonical_sha256, loads_strict_json
 from .grid_runtime import NodeGrid, load_default_grid
@@ -52,8 +58,14 @@ def _genesis_hash(grid: NodeGrid, regime: Optional[str]) -> str:
 
 
 def _ensure_no_symlink_target(target: Path) -> None:
-    if target.parent.is_symlink():
-        raise LedgerError(f"Refusing symlink parent directory: {target.parent}")
+    abs_parent = Path(os.path.abspath(str(target.parent)))
+    cursor = abs_parent
+    while True:
+        if os.path.lexists(cursor) and cursor.is_symlink():
+            raise LedgerError(f"Refusing symlink ancestor directory: {cursor}")
+        if cursor.parent == cursor:
+            break
+        cursor = cursor.parent
     try:
         info = os.lstat(target)
     except FileNotFoundError:
@@ -64,6 +76,34 @@ def _ensure_no_symlink_target(target: Path) -> None:
         raise LedgerError(f"Ledger path is not a regular file: {target}")
     if info.st_nlink != 1:
         raise LedgerError(f"Refusing hardlinked ledger file (st_nlink={info.st_nlink}): {target}")
+
+
+@contextlib.contextmanager
+def _exclusive_ledger_lock(target: Path) -> Iterator[None]:
+    _ensure_no_symlink_target(target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = target.parent / f".{target.name}.lock"
+    flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        lock_fd = os.open(lock_path, flags, _owner_rw_mode())
+    except OSError as exc:
+        if exc.errno == errno.ELOOP:
+            raise LedgerError(f"Refusing symlink lockfile path: {lock_path}") from exc
+        raise LedgerError(f"Unable to open ledger lockfile: {lock_path}: {exc}") from exc
+    try:
+        info = os.fstat(lock_fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise LedgerError(f"Ledger lockfile failed link-safety check: {lock_path}")
+        if fcntl is not None:
+            fcntl.flock(lock_fd, fcntl.LOCK_EX)
+        yield
+    finally:
+        if fcntl is not None:
+            try:
+                fcntl.flock(lock_fd, fcntl.LOCK_UN)
+            except OSError:
+                pass
+        os.close(lock_fd)
 
 
 def fsync_dir(directory: str | Path) -> None:
@@ -235,8 +275,7 @@ def init_ledger(
     """Create a new empty ledger file using O_EXCL and O_NOFOLLOW."""
     active_grid = _resolve_grid(grid)
     target = Path(path)
-    if target.parent.is_symlink():
-        raise LedgerError(f"Refusing symlink parent directory: {target.parent}")
+    _ensure_no_symlink_target(target)
     target.parent.mkdir(parents=True, exist_ok=True)
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
     try:
@@ -280,42 +319,43 @@ def append_entry(
     token_bytes = int(resolved["lease_token_bytes"])
     target = Path(path)
 
-    existing_raw = ""
-    if os.path.lexists(target):
-        existing_raw = _read_text_safe(target)
-    entries, verification = _parse_and_verify_text(
-        existing_raw,
-        target,
-        grid=active_grid,
-        regime=regime,
-    )
-    if len(entries) >= max_entries:
-        raise LedgerError(f"Ledger reached max_ledger_entries ({max_entries})")
-
     try:
         normalized_payload = loads_strict_json(canonical_json(payload))
     except CanonicalJsonError as exc:
         raise LedgerError(f"Payload is not strictly JSON-serializable: {exc}") from exc
 
-    next_index = len(entries)
-    prev_hash = verification.head_sha256
-    entry_hash = _compute_entry_digest(next_index, prev_hash, normalized_payload)
-    entry = {
-        "entry_sha256": entry_hash,
-        "index": next_index,
-        "payload": normalized_payload,
-        "previous_sha256": prev_hash,
-    }
-    encoded_line = canonical_json(entry)
-    if len(encoded_line.encode("utf-8")) > max_entry_bytes:
-        raise LedgerError(f"Encoded entry exceeds max_entry_bytes ({max_entry_bytes})")
+    with _exclusive_ledger_lock(target):
+        existing_raw = ""
+        if os.path.lexists(target):
+            existing_raw = _read_text_safe(target)
+        entries, verification = _parse_and_verify_text(
+            existing_raw,
+            target,
+            grid=active_grid,
+            regime=regime,
+        )
+        if len(entries) >= max_entries:
+            raise LedgerError(f"Ledger reached max_ledger_entries ({max_entries})")
 
-    if existing_raw and not existing_raw.endswith("\n"):
-        new_raw = existing_raw + "\n" + encoded_line + "\n"
-    else:
-        new_raw = existing_raw + encoded_line + "\n"
-    _atomic_write_safe(target, new_raw, token_bytes)
-    return entry
+        next_index = len(entries)
+        prev_hash = verification.head_sha256
+        entry_hash = _compute_entry_digest(next_index, prev_hash, normalized_payload)
+        entry = {
+            "entry_sha256": entry_hash,
+            "index": next_index,
+            "payload": normalized_payload,
+            "previous_sha256": prev_hash,
+        }
+        encoded_line = canonical_json(entry)
+        if len(encoded_line.encode("utf-8")) > max_entry_bytes:
+            raise LedgerError(f"Encoded entry exceeds max_entry_bytes ({max_entry_bytes})")
+
+        if existing_raw and not existing_raw.endswith("\n"):
+            new_raw = existing_raw + "\n" + encoded_line + "\n"
+        else:
+            new_raw = existing_raw + encoded_line + "\n"
+        _atomic_write_safe(target, new_raw, token_bytes)
+        return entry
 
 
 def read_entries(
