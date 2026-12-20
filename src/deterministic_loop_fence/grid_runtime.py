@@ -260,6 +260,9 @@ def default_config_path() -> Path:
     env_override = os.environ.get("DETERMINISTIC_LOOP_FENCE_GRID")
     if env_override:
         return Path(env_override)
+    pkg_candidate = Path(__file__).resolve().parent / "config" / "loop_fence_grid.json"
+    if pkg_candidate.is_file():
+        return pkg_candidate
     return Path(__file__).resolve().parent.parent.parent / "config" / "loop_fence_grid.json"
 
 
