@@ -22,6 +22,12 @@ from .grid_runtime import (
     load_default_grid,
     load_grid,
 )
+from .merkle_adapter import (
+    export_entries_checkpoint_bundle,
+    export_ledger_checkpoint_bundle,
+    is_evidence_core_available,
+    verify_ledger_checkpoint_bundle,
+)
 from .mutant_protocol import (
     MUTANT_RECORD_TYPES,
     ProtocolViolationError,
@@ -68,9 +74,12 @@ __all__ = [
     "check_unified_diff",
     "default_config_path",
     "exception_chain",
+    "export_entries_checkpoint_bundle",
+    "export_ledger_checkpoint_bundle",
     "extract_paths_from_diff",
     "fsync_dir",
     "init_ledger",
+    "is_evidence_core_available",
     "load_bundle_file",
     "load_bundle_json",
     "load_default_grid",
@@ -82,4 +91,5 @@ __all__ = [
     "sha256_hex",
     "validate_bundle",
     "verify_ledger",
+    "verify_ledger_checkpoint_bundle",
 ]
