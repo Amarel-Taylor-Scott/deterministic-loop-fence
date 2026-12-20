@@ -1,0 +1,237 @@
+{
+  "schema_id": "urn:universal:node-grid:deterministic-loop-fence:v1",
+  "grid_id": "deterministic-loop-fence-grid",
+  "generation": 1,
+  "default_regime": "default",
+  "lifecycle_order": [
+    "represented",
+    "applicable",
+    "proposed",
+    "dispatched",
+    "evaluated",
+    "verified",
+    "promoted"
+  ],
+  "closed_vocabularies": {
+    "rejection_codes": [
+      "argument_not_admitted",
+      "argument_type_invalid",
+      "precondition_missing",
+      "permission_missing",
+      "repeated_identical_failure",
+      "executor_error"
+    ],
+    "lease_scopes": [
+      "read",
+      "write",
+      "act"
+    ],
+    "mutant_record_types": [
+      "scenario",
+      "reference_observation",
+      "known_wrong_counterpart",
+      "case_work_proposal"
+    ]
+  },
+  "axes": {
+    "identical_failures_before_fence": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 16,
+      "step": 1
+    },
+    "max_tracked_actions": {
+      "type": "integer_range",
+      "low": 16,
+      "high": 65536,
+      "step": 16
+    },
+    "admitted_values_cap": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 256,
+      "step": 1
+    },
+    "cause_chain_depth_cap": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 64,
+      "step": 2
+    },
+    "max_live_leases": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 4096,
+      "step": 1
+    },
+    "max_lease_uses": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 10000,
+      "step": 1
+    },
+    "min_lease_ttl_seconds": {
+      "type": "float_range",
+      "low": 0.1,
+      "high": 60.0
+    },
+    "max_lease_ttl_seconds": {
+      "type": "float_range",
+      "low": 60.0,
+      "high": 86400.0
+    },
+    "lease_token_bytes": {
+      "type": "integer_range",
+      "low": 16,
+      "high": 64,
+      "step": 8
+    },
+    "sha256_hex_length": {
+      "type": "integer_range",
+      "low": 64,
+      "high": 64,
+      "step": 1
+    },
+    "max_ledger_entries": {
+      "type": "integer_range",
+      "low": 16,
+      "high": 1000000,
+      "step": 16
+    },
+    "max_entry_bytes": {
+      "type": "integer_range",
+      "low": 256,
+      "high": 1048576,
+      "step": 256
+    },
+    "json_indent": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 4,
+      "step": 2
+    },
+    "reject_absolute_or_traversal": {
+      "type": "boolean"
+    },
+    "allow_empty_diff": {
+      "type": "boolean"
+    }
+  },
+  "constraints": [
+    {
+      "kind": "lt",
+      "left": "min_lease_ttl_seconds",
+      "right": "max_lease_ttl_seconds"
+    },
+    {
+      "kind": "le",
+      "left": "identical_failures_before_fence",
+      "right": "max_tracked_actions"
+    }
+  ],
+  "regimes": {
+    "default": {
+      "identical_failures_before_fence": 2,
+      "max_tracked_actions": 4096,
+      "admitted_values_cap": 16,
+      "cause_chain_depth_cap": 16,
+      "max_live_leases": 128,
+      "max_lease_uses": 64,
+      "min_lease_ttl_seconds": 1.0,
+      "max_lease_ttl_seconds": 3600.0,
+      "lease_token_bytes": 24,
+      "sha256_hex_length": 64,
+      "max_ledger_entries": 100000,
+      "max_entry_bytes": 65536,
+      "json_indent": 2,
+      "reject_absolute_or_traversal": true,
+      "allow_empty_diff": true
+    },
+    "strict": {
+      "identical_failures_before_fence": 1,
+      "max_tracked_actions": 1024,
+      "admitted_values_cap": 8,
+      "cause_chain_depth_cap": 12,
+      "max_live_leases": 32,
+      "max_lease_uses": 8,
+      "min_lease_ttl_seconds": 1.0,
+      "max_lease_ttl_seconds": 300.0,
+      "lease_token_bytes": 32,
+      "sha256_hex_length": 64,
+      "max_ledger_entries": 10000,
+      "max_entry_bytes": 16384,
+      "json_indent": 2,
+      "reject_absolute_or_traversal": true,
+      "allow_empty_diff": false
+    }
+  },
+  "tamper_guard": {
+    "protected_dir_segments": [
+      "tests",
+      "test",
+      "graders",
+      "grader",
+      "gates",
+      "evals",
+      "benchmarks"
+    ],
+    "protected_glob_patterns": [
+      "test_*.py",
+      "*_test.py",
+      "conftest.py",
+      "gates.py",
+      "check_tamper_guard.py",
+      "*.gate.py",
+      "*_grader.py",
+      "grader*.py",
+      ".github/workflows/*",
+      "pyproject.toml"
+    ]
+  },
+  "conformance": {
+    "forbidden_domain_tokens": [
+      "real_estate",
+      "mortgage",
+      "parcel",
+      "healthcare",
+      "patient",
+      "clinical",
+      "fintech",
+      "ecommerce",
+      "hospitality",
+      "insurance",
+      "banking",
+      "retail",
+      "pharma"
+    ],
+    "scanned_text_suffixes": [
+      ".py",
+      ".json",
+      ".md",
+      ".yml",
+      ".yaml",
+      ".toml"
+    ],
+    "ignored_dir_names": [
+      ".git",
+      "__pycache__",
+      ".pytest_cache",
+      "dist",
+      "build"
+    ]
+  },
+  "ledger_cells": {
+    "default": {
+      "state": "verified",
+      "regime": "default",
+      "evidence": "Baseline pure-stdlib loop-fence profile validated by unit and conformance tests.",
+      "cost_ms": 0.0
+    },
+    "strict": {
+      "state": "verified",
+      "regime": "strict",
+      "evidence": "Tighter fence threshold, lease ceiling, and entry-size profile validated by unit tests.",
+      "cost_ms": 0.0
+    }
+  }
+}
