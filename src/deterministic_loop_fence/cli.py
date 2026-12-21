@@ -14,6 +14,11 @@ from .check_tamper_guard import check_paths, check_unified_diff
 from .durable_ledger import LedgerError, append_entry, init_ledger, verify_ledger
 from .gates import run_all_gates
 from .grid_runtime import GridValidationError, load_default_grid
+from .merkle_tiles import (
+    MerkleTileError,
+    export_ledger_static_checkpoint,
+    verify_ledger_static_checkpoint,
+)
 from .mutant_protocol import ProtocolViolationError, load_bundle_file
 from .rejections import RejectionError, make_rejection
 
@@ -86,6 +91,22 @@ def _build_parser() -> argparse.ArgumentParser:
     p_conf = sub.add_parser("conformance-check", help="Run AST, naming, stdlib, and zero-em-dash gates.")
     p_conf.add_argument("--root", default=".")
     p_conf.add_argument("--format", choices=("text", "json"), default="json")
+
+    p_mckpt = sub.add_parser("merkle-checkpoint", help="Export a pure-stdlib Tessera-style static Merkle tile checkpoint over a JSONL ledger.")
+    p_mckpt.add_argument("--ledger", required=True)
+    p_mckpt.add_argument("--origin", default=None)
+    p_mckpt.add_argument("--tile-height", type=int, default=None)
+    p_mckpt.add_argument("--out-dir", default=None)
+    p_mckpt.add_argument("--out-bundle", default=None, help="Optional JSON file path to write the full bundle.")
+    p_mckpt.add_argument("--regime", default=None)
+    p_mckpt.add_argument("--format", choices=("text", "json"), default="json")
+
+    p_mver = sub.add_parser("merkle-verify", help="Verify a pure-stdlib static Merkle tile checkpoint bundle and optional JSONL ledger.")
+    p_mver.add_argument("--bundle", required=True)
+    p_mver.add_argument("--ledger", default=None)
+    p_mver.add_argument("--origin", default=None)
+    p_mver.add_argument("--regime", default=None)
+    p_mver.add_argument("--format", choices=("text", "json"), default="json")
     return parser
 
 
@@ -197,10 +218,40 @@ def main(argv: Optional[List[str]] = None) -> int:
             _emit(payload, args.format, indent)
             return 0 if len(violations) == 0 else 1
 
+        if args.command == "merkle-checkpoint":
+            bundle = export_ledger_static_checkpoint(
+                args.ledger,
+                origin=args.origin,
+                tile_height=args.tile_height,
+                out_dir=args.out_dir,
+                grid=grid,
+                regime=args.regime,
+            )
+            if args.out_bundle:
+                Path(args.out_bundle).write_text(
+                    json.dumps(bundle, sort_keys=True, indent=indent) + "\n",
+                    encoding="utf-8",
+                )
+            _emit(bundle["checkpoint"], args.format, indent)
+            return 0
+
+        if args.command == "merkle-verify":
+            bundle_data = json.loads(Path(args.bundle).read_text(encoding="utf-8"))
+            ok = verify_ledger_static_checkpoint(
+                bundle_data,
+                ledger_path=args.ledger,
+                expected_origin=args.origin,
+                grid=grid,
+                regime=args.regime,
+            )
+            _emit({"verified": ok}, args.format, indent)
+            return 0 if ok else 1
+
     except (
         CanonicalJsonError,
         GridValidationError,
         LedgerError,
+        MerkleTileError,
         ProtocolViolationError,
         RejectionError,
         ValueError,

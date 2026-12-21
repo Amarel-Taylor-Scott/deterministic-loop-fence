@@ -12,6 +12,7 @@ Pure-stdlib Python 3.10+ toolkit implementing six reusable deterministic harness
 | `durable_ledger.py` | Hash-chained canonical JSONL ledger | Refuses symlinks (`O_NOFOLLOW`/`O_EXCL`), hardlinks (`st_nlink != 1`), and duplicate JSON keys; chains `previous_sha256` with atomic rename and `fsync_dir` |
 | `mutant_protocol.py` | Closed 4-record cross-linked bundle protocol | Enforces exact set (`scenario`, `reference_observation`, `known_wrong_counterpart`, `case_work_proposal`), canonical output contrast, and `effects_authorized: []` |
 | `check_tamper_guard.py` | Pre-apply diff and path tamper guard | Inspects unified diffs (including renames, copies, deletions) and paths to block edits to protected test, gate, and grader files before apply |
+| `merkle_tiles.py` | Pure-stdlib Tessera-style static Merkle tile checkpoints and RFC 6962 proofs | Builds `0x00`/`0x01` domain-separated SHA-256 Merkle trees, exports static `tile/<level>/<idx>[.p/<w>].json` checkpoints, and verifies inclusion and append-only consistency proofs with zero external dependencies |
 
 ## Install
 
@@ -29,6 +30,8 @@ deterministic-loop-fence ledger-append --path /tmp/run.ledger.jsonl --payload '{
 deterministic-loop-fence ledger-verify --path /tmp/run.ledger.jsonl
 deterministic-loop-fence mutant-verify --bundle /tmp/bundle.json
 deterministic-loop-fence tamper-check --diff /tmp/patch.diff
+deterministic-loop-fence merkle-checkpoint --ledger /tmp/run.ledger.jsonl --out-dir /tmp/tiles --out-bundle /tmp/bundle.json
+deterministic-loop-fence merkle-verify --bundle /tmp/bundle.json --ledger /tmp/run.ledger.jsonl
 deterministic-loop-fence conformance-check --root .
 ```
 

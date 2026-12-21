@@ -173,6 +173,9 @@ class NodeGrid:
         self._tamper_guard: Dict[str, Any] = copy.deepcopy(
             dict(self._spec.get("tamper_guard", {}))
         )
+        self._merkle: Dict[str, Any] = copy.deepcopy(
+            dict(self._spec.get("merkle", {}))
+        )
         self._conformance: Dict[str, Any] = copy.deepcopy(
             dict(self._spec.get("conformance", {}))
         )
@@ -231,6 +234,9 @@ class NodeGrid:
 
     def tamper_guard_config(self) -> Dict[str, Any]:
         return copy.deepcopy(self._tamper_guard)
+
+    def merkle_config(self) -> Dict[str, Any]:
+        return copy.deepcopy(self._merkle)
 
     def conformance_config(self) -> Dict[str, Any]:
         return copy.deepcopy(self._conformance)

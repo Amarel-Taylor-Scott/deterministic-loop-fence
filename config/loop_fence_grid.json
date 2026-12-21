@@ -115,6 +115,21 @@
     },
     "allow_empty_diff": {
       "type": "boolean"
+    },
+    "merkle_tile_height": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 8,
+      "step": 1
+    },
+    "merkle_max_proof_steps": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 256,
+      "step": 1
+    },
+    "merkle_require_origin_match": {
+      "type": "boolean"
     }
   },
   "constraints": [
@@ -145,7 +160,10 @@
       "max_entry_bytes": 65536,
       "json_indent": 2,
       "reject_absolute_or_traversal": true,
-      "allow_empty_diff": true
+      "allow_empty_diff": true,
+      "merkle_tile_height": 4,
+      "merkle_max_proof_steps": 64,
+      "merkle_require_origin_match": true
     },
     "strict": {
       "identical_failures_before_fence": 1,
@@ -162,8 +180,30 @@
       "max_entry_bytes": 16384,
       "json_indent": 2,
       "reject_absolute_or_traversal": true,
-      "allow_empty_diff": false
+      "allow_empty_diff": false,
+      "merkle_tile_height": 4,
+      "merkle_max_proof_steps": 64,
+      "merkle_require_origin_match": true
     }
+  },
+  "merkle": {
+    "leaf_prefix_hex": "00",
+    "node_prefix_hex": "01",
+    "empty_payload_hex": "",
+    "binary_radix": 2,
+    "digest_algorithm": "sha256",
+    "lowercase_hex_chars": "0123456789abcdef",
+    "tile_dir_prefix": "tile",
+    "tile_index_pad_digits": 3,
+    "tile_extension": ".json",
+    "tile_partial_marker": ".p",
+    "default_origin": "urn:universal:loop-fence:log:v1",
+    "checkpoint_filename": "checkpoint.json",
+    "checkpoint_text_filename": "checkpoint",
+    "checkpoint_schema_id": "urn:universal:merkle-checkpoint:v1",
+    "bundle_schema_id": "urn:universal:merkle-tile-bundle:v1",
+    "inclusion_proof_schema_id": "urn:universal:merkle-inclusion-proof:v1",
+    "consistency_proof_schema_id": "urn:universal:merkle-consistency-proof:v1"
   },
   "tamper_guard": {
     "protected_dir_segments": [
