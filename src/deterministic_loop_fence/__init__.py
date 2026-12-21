@@ -3,6 +3,10 @@
 from .action_fence import ActionFence, canonical_action_digest
 from .canonical import CanonicalJsonError, canonical_json, canonical_sha256, loads_strict_json, sha256_hex
 from .check_tamper_guard import TamperCheckResult, check_paths, check_unified_diff, extract_paths_from_diff
+from .computer_use_fence import (
+    evaluate_computer_use_episode,
+    verify_computer_use_fence_receipt,
+)
 from .credential_leases import ALLOWED_SCOPES, Lease, LeaseBroker
 from .durable_ledger import (
     LedgerError,
@@ -21,6 +25,12 @@ from .grid_runtime import (
     default_config_path,
     load_default_grid,
     load_grid,
+)
+from .jcs import (
+    JcsCanonicalizationError,
+    jcs_canonicalize,
+    jcs_sha256,
+    verify_jcs_receipt,
 )
 from .merkle_adapter import (
     export_entries_checkpoint_bundle,
@@ -66,6 +76,7 @@ __all__ = [
     "CanonicalJsonError",
     "GridLedger",
     "GridValidationError",
+    "JcsCanonicalizationError",
     "Lease",
     "LeaseBroker",
     "LedgerError",
@@ -91,6 +102,7 @@ __all__ = [
     "check_unified_diff",
     "compute_merkle_root",
     "default_config_path",
+    "evaluate_computer_use_episode",
     "exception_chain",
     "export_entries_checkpoint_bundle",
     "export_ledger_checkpoint_bundle",
@@ -102,6 +114,8 @@ __all__ = [
     "generate_inclusion_proof",
     "init_ledger",
     "is_evidence_core_available",
+    "jcs_canonicalize",
+    "jcs_sha256",
     "load_bundle_file",
     "load_bundle_json",
     "load_default_grid",
@@ -112,10 +126,13 @@ __all__ = [
     "root_cause",
     "sha256_hex",
     "validate_bundle",
+    "verify_computer_use_fence_receipt",
     "verify_consistency_proof",
     "verify_inclusion_proof",
+    "verify_jcs_receipt",
     "verify_ledger",
     "verify_ledger_checkpoint_bundle",
     "verify_ledger_static_checkpoint",
     "verify_static_tile_checkpoint",
 ]
+__version__ = "0.2.0"

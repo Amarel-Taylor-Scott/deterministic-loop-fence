@@ -4,13 +4,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "deterministic-loop-fence"
-version = "0.1.0"
-description = "Pure-stdlib deterministic loop fence toolkit: repeated-failure action fencing, closed-vocabulary typed rejections, value-less credential leases, symlink/hardlink-safe hash-chained JSONL ledger, 4-record mutant protocol, and pre-apply tamper guard."
+version = "0.2.0"
+description = "Pure-stdlib deterministic loop fence toolkit: Computer-Use repeated-click and stall-frame 0-100 analog loop fencing with RFC 8785 JCS receipts, repeated-failure action fencing, value-less credential leases, hash-chained ledgers, Merkle tile checkpoints, and pre-apply tamper guard."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
 authors = [{ name = "Teleion Labs" }]
-keywords = ["deterministic", "loop-fence", "ledger", "credential-lease", "tamper-guard", "audit", "configuration-grid"]
+keywords = [
+  "deterministic",
+  "loop-fence",
+  "computer-use",
+  "rfc8785",
+  "ledger",
+  "credential-lease",
+  "tamper-guard",
+  "audit",
+  "configuration-grid",
+]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
@@ -21,6 +31,11 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Topic :: Software Development :: Quality Assurance",
 ]
+
+[project.urls]
+Repository = "https://github.com/Amarel-Taylor-Scott/deterministic-loop-fence"
+Issues = "https://github.com/Amarel-Taylor-Scott/deterministic-loop-fence/issues"
+Documentation = "https://teleionlabs.com/computer-use"
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]

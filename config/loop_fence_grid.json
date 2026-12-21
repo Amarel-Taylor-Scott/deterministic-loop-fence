@@ -130,6 +130,61 @@
     },
     "merkle_require_origin_match": {
       "type": "boolean"
+    },
+    "cu_scale_max": {
+      "type": "float_range",
+      "low": 100.0,
+      "high": 100.0
+    },
+    "cu_usable_confidence_floor_0_100": {
+      "type": "float_range",
+      "low": 50.0,
+      "high": 95.0
+    },
+    "cu_max_repeated_clicks": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 16,
+      "step": 1
+    },
+    "cu_max_stall_frames": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 16,
+      "step": 1
+    },
+    "cu_coordinate_bucket_px": {
+      "type": "integer_range",
+      "low": 1,
+      "high": 128,
+      "step": 1
+    },
+    "cu_repeat_click_penalty_0_100": {
+      "type": "float_range",
+      "low": 5.0,
+      "high": 60.0
+    },
+    "cu_stall_frame_penalty_0_100": {
+      "type": "float_range",
+      "low": 5.0,
+      "high": 60.0
+    },
+    "cu_oscillation_penalty_0_100": {
+      "type": "float_range",
+      "low": 5.0,
+      "high": 60.0
+    },
+    "cu_round_digits": {
+      "type": "integer_range",
+      "low": 0,
+      "high": 6,
+      "step": 1
+    },
+    "cu_window_size": {
+      "type": "integer_range",
+      "low": 2,
+      "high": 64,
+      "step": 1
     }
   },
   "constraints": [
@@ -142,6 +197,11 @@
       "kind": "le",
       "left": "identical_failures_before_fence",
       "right": "max_tracked_actions"
+    },
+    {
+      "kind": "le",
+      "left": "cu_usable_confidence_floor_0_100",
+      "right": "cu_scale_max"
     }
   ],
   "regimes": {
@@ -163,7 +223,17 @@
       "allow_empty_diff": true,
       "merkle_tile_height": 4,
       "merkle_max_proof_steps": 64,
-      "merkle_require_origin_match": true
+      "merkle_require_origin_match": true,
+      "cu_scale_max": 100.0,
+      "cu_usable_confidence_floor_0_100": 70.0,
+      "cu_max_repeated_clicks": 3,
+      "cu_max_stall_frames": 3,
+      "cu_coordinate_bucket_px": 16,
+      "cu_repeat_click_penalty_0_100": 22.0,
+      "cu_stall_frame_penalty_0_100": 25.0,
+      "cu_oscillation_penalty_0_100": 20.0,
+      "cu_round_digits": 2,
+      "cu_window_size": 16
     },
     "strict": {
       "identical_failures_before_fence": 1,
@@ -183,8 +253,64 @@
       "allow_empty_diff": false,
       "merkle_tile_height": 4,
       "merkle_max_proof_steps": 64,
-      "merkle_require_origin_match": true
+      "merkle_require_origin_match": true,
+      "cu_scale_max": 100.0,
+      "cu_usable_confidence_floor_0_100": 80.0,
+      "cu_max_repeated_clicks": 2,
+      "cu_max_stall_frames": 2,
+      "cu_coordinate_bucket_px": 24,
+      "cu_repeat_click_penalty_0_100": 30.0,
+      "cu_stall_frame_penalty_0_100": 35.0,
+      "cu_oscillation_penalty_0_100": 30.0,
+      "cu_round_digits": 2,
+      "cu_window_size": 12
     }
+  },
+  "jcs": {
+    "min_scientific_exp_inclusive": 21,
+    "max_small_scientific_exp_exclusive": -6,
+    "control_char_limit": 32,
+    "unicode_escape_width": 4,
+    "surrogate_low": 55296,
+    "surrogate_high": 57343,
+    "max_nesting_depth": 64,
+    "separators": [",", ":"],
+    "char_escape_map": {
+      "\"": "\\\"",
+      "\\": "\\\\",
+      "\b": "\\b",
+      "\f": "\\f",
+      "\n": "\\n",
+      "\r": "\\r",
+      "\t": "\\t"
+    }
+  },
+  "computer_use_fence": {
+    "receipt_schema_id": "urn:universal:computer-use-loop-fence-receipt:v1",
+    "click_action_types": [
+      "click",
+      "double_click",
+      "left_click",
+      "right_click",
+      "tap",
+      "press",
+      "submit"
+    ],
+    "oscillation_cycle_length": 2,
+    "oscillation_min_events": 4,
+    "handoff_trigger_tokens": [
+      "captcha",
+      "recaptcha",
+      "hcaptcha",
+      "turnstile",
+      "verify you are human",
+      "two-factor",
+      "2fa",
+      "mfa",
+      "enter your password",
+      "security checkpoint",
+      "human_handoff_required"
+    ]
   },
   "merkle": {
     "leaf_prefix_hex": "00",
@@ -266,13 +392,13 @@
     "default": {
       "state": "verified",
       "regime": "default",
-      "evidence": "Baseline pure-stdlib loop-fence profile validated by unit and conformance tests.",
+      "evidence": "Baseline pure-stdlib loop-fence and Computer-Use 70/100 analog profile validated by unit and conformance tests.",
       "cost_ms": 0.0
     },
     "strict": {
       "state": "verified",
       "regime": "strict",
-      "evidence": "Tighter fence threshold, lease ceiling, and entry-size profile validated by unit tests.",
+      "evidence": "Tighter fence threshold, 80/100 Computer-Use safety floor, lease ceiling, and entry-size profile validated by unit tests.",
       "cost_ms": 0.0
     }
   }

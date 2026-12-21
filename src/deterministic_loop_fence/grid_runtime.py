@@ -176,6 +176,12 @@ class NodeGrid:
         self._merkle: Dict[str, Any] = copy.deepcopy(
             dict(self._spec.get("merkle", {}))
         )
+        self._jcs: Dict[str, Any] = copy.deepcopy(
+            dict(self._spec.get("jcs", {}))
+        )
+        self._computer_use_fence: Dict[str, Any] = copy.deepcopy(
+            dict(self._spec.get("computer_use_fence", {}))
+        )
         self._conformance: Dict[str, Any] = copy.deepcopy(
             dict(self._spec.get("conformance", {}))
         )
@@ -237,6 +243,12 @@ class NodeGrid:
 
     def merkle_config(self) -> Dict[str, Any]:
         return copy.deepcopy(self._merkle)
+
+    def jcs_config(self) -> Dict[str, Any]:
+        return copy.deepcopy(self._jcs)
+
+    def computer_use_fence_config(self) -> Dict[str, Any]:
+        return copy.deepcopy(self._computer_use_fence)
 
     def conformance_config(self) -> Dict[str, Any]:
         return copy.deepcopy(self._conformance)

@@ -11,9 +11,14 @@ from typing import Any, List, Optional
 from .action_fence import ActionFence, canonical_action_digest
 from .canonical import CanonicalJsonError, loads_strict_json
 from .check_tamper_guard import check_paths, check_unified_diff
+from .computer_use_fence import (
+    evaluate_computer_use_episode,
+    verify_computer_use_fence_receipt,
+)
 from .durable_ledger import LedgerError, append_entry, init_ledger, verify_ledger
 from .gates import run_all_gates
 from .grid_runtime import GridValidationError, load_default_grid
+from .jcs import JcsCanonicalizationError
 from .merkle_tiles import (
     MerkleTileError,
     export_ledger_static_checkpoint,
@@ -107,6 +112,24 @@ def _build_parser() -> argparse.ArgumentParser:
     p_mver.add_argument("--origin", default=None)
     p_mver.add_argument("--regime", default=None)
     p_mver.add_argument("--format", choices=("text", "json"), default="json")
+
+    p_cu = sub.add_parser(
+        "cu-fence-eval",
+        help="Evaluate a Computer-Use action episode for repeated clicks, stall frames, 0-100 analog confidence, and RFC 8785 JCS receipt.",
+    )
+    p_cu.add_argument("--events", required=True, help="JSON file containing a list of steps (or object with events list), or '-' for stdin.")
+    p_cu.add_argument("--regime", default=None, help="Grid regime (default 70/100 floor, strict 80/100 floor).")
+    p_cu.add_argument("--usable-floor", type=float, default=None, help="Optional 0-100 usable safety confidence floor override.")
+    p_cu.add_argument("--expected-fencing-token", default=None, help="Expected fencing token for fail-closed lease check.")
+    p_cu.add_argument("--paused", action="store_true", help="Assert operator pause latch (fail-closed handoff).")
+    p_cu.add_argument("--format", choices=("text", "json"), default="json")
+
+    p_cu_ver = sub.add_parser(
+        "cu-fence-verify",
+        help="Verify an RFC 8785 JCS Computer-Use loop-fence receipt JSON.",
+    )
+    p_cu_ver.add_argument("--receipt", required=True, help="Path to receipt JSON file, or '-' for stdin.")
+    p_cu_ver.add_argument("--format", choices=("text", "json"), default="json")
     return parser
 
 
@@ -247,9 +270,48 @@ def main(argv: Optional[List[str]] = None) -> int:
             _emit({"verified": ok}, args.format, indent)
             return 0 if ok else 1
 
+        if args.command == "cu-fence-eval":
+            raw_text = sys.stdin.read() if args.events == "-" else Path(args.events).read_text(encoding="utf-8")
+            parsed_events = loads_strict_json(raw_text)
+            if isinstance(parsed_events, dict):
+                step_list = parsed_events.get("events", [])
+                expected_tok = args.expected_fencing_token or parsed_events.get("expected_fencing_token")
+                paused_flag = bool(args.paused or parsed_events.get("paused", False))
+            elif isinstance(parsed_events, list):
+                step_list = parsed_events
+                expected_tok = args.expected_fencing_token
+                paused_flag = bool(args.paused)
+            else:
+                raise ValueError("Events payload must be a JSON list or object containing 'events'")
+            receipt = evaluate_computer_use_episode(
+                step_list,
+                grid=grid,
+                regime=args.regime,
+                usable_floor_override=args.usable_floor,
+                expected_fencing_token=expected_tok,
+                paused=paused_flag,
+            )
+            _emit(receipt, args.format, indent)
+            return 0 if receipt["fence_verdict"] == "allow_continue" else 1
+
+        if args.command == "cu-fence-verify":
+            raw_receipt = sys.stdin.read() if args.receipt == "-" else Path(args.receipt).read_text(encoding="utf-8")
+            receipt_data = loads_strict_json(raw_receipt)
+            ok = verify_computer_use_fence_receipt(receipt_data, grid=grid)
+            _emit(
+                {
+                    "valid": ok,
+                    "receipt_sha256": receipt_data.get("receipt_sha256") if isinstance(receipt_data, dict) else None,
+                },
+                args.format,
+                indent,
+            )
+            return 0 if ok else 1
+
     except (
         CanonicalJsonError,
         GridValidationError,
+        JcsCanonicalizationError,
         LedgerError,
         MerkleTileError,
         ProtocolViolationError,

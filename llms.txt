@@ -1,0 +1,22 @@
+# deterministic-loop-fence (MIT Pure-Stdlib Harness & Computer-Use Loop Fence Toolkit)
+
+> Zero-dependency Python 3.10+ safety primitives for autonomous agents and Computer-Use browser/desktop loops: repeated-click and stall-frame 0-100 analog loop fencing (70/100 default usable floor), fail-closed operator handoff, RFC 8785 JCS receipts, canonical action fencing, value-less credential leases, hash-chained JSONL ledgers, static Merkle tile checkpoints, and pre-apply tamper guards.
+
+## Key Artifacts
+- [README.md](README.md): Module inventory, Computer-Use loop fencing API, CLI quickstart, and mechanical conformance gates.
+- [SKILL.md](SKILL.md): Agent skill instructions, guardrails, and deterministic CLI workflow.
+- [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md): Standards and literature citations (RFC 8785 JCS, FIPS 180-4, POSIX O_NOFOLLOW, Saltzer & Schroeder) plus MIT clean-room notice.
+- [LICENSE](LICENSE): MIT License.
+
+## Quickstart
+- Install: `python3 -m pip install --no-build-isolation --no-deps -e .`
+- Evaluate Computer-Use episode: `deterministic-loop-fence cu-fence-eval --events episode.json > receipt.json`
+- Verify RFC 8785 JCS receipt: `deterministic-loop-fence cu-fence-verify --receipt receipt.json`
+- Run conformance gates: `deterministic-loop-fence conformance-check --root .`
+- Run tests: `PYTHONPATH=src python3 -m pytest -q`
+
+## Ecosystem & Free Hosted Org Brain
+- [Open-Core Analog Org Brain Generator](https://github.com/Amarel-Taylor-Scott/org-brain-generator): Self-hosted `0-100` analog epistemic memory engine and MCP server.
+- [Free Computer-Use Org Brain Overview](https://teleionlabs.com/computer-use): Continuous `0-100` confidence calibration, Set-of-Mark relay, and tamper-evident execution tapes.
+- [Computer-Use Journey Studio Playground](https://amarel-taylor-scott.github.io/playgrounds/computer-use-journey-studio/): Interactive zero-upload browser calibration lab.
+- [Free One-Click Remote MCP Org Brain](https://app.teleionlabs.com/start): Instant free remote MCP Org Brain setup.
